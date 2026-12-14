@@ -2,7 +2,7 @@
 
 ## Scope
 
-Version 0.1.1 is the current review candidate. HZC processes local JSON files and does not enforce provider limits or guarantee zero charges. It is not a production authorization system or security sandbox.
+Version 0.1.2 is the current review candidate. HZC processes local JSON files and does not enforce provider limits or guarantee zero charges. It is not a production authorization system or security sandbox.
 
 ## Reporting
 

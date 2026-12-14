@@ -1,6 +1,6 @@
 # HORAS Zero Cost (HZC)
 
-**Version 0.1.1**
+**Version 0.1.2**
 
 Created and maintained by Els Siagian.
 
@@ -21,7 +21,7 @@ Use `py -3` instead of `python` on Windows if needed. The example intentionally 
 
 ## Input contract
 
-Policy and snapshot are JSON objects with integer `schema: 1` and a `metrics` object. Every policy metric defines an integer `limit`, nonnegative `reserve` smaller than limit, `degrade_percent` between 1 and 99, and a nonempty `window` label. Policy also defines `max_age_seconds`.
+Policy and snapshot are JSON objects with integer `schema: 1` and a `metrics` object. Every policy metric defines an integer `limit`, nonnegative `reserve` smaller than limit, `degrade_percent` between 1 and 99, and a nonempty `window` label. Policy also defines `max_age_seconds`. Metric identifiers in both objects must be nonblank strings. The `reserve` field is mandatory, even when the intended reserve is zero. Omitting it or using an empty or whitespace-only metric identifier returns HOLD.
 
 Each snapshot metric supplies matching `window`, timezone-aware `period_start`, `period_end`, `observed_at`, nonnegative integer `used`, and positive integer `planned`. Numbers must use the same units and accounting scope as the corresponding policy. The caller must obtain trustworthy observations, validate actual provider reset windows, and account for all other consumers of the resource. The engine checks timestamp consistency and staleness, but does not independently verify the provider or reset schedule.
 

@@ -67,4 +67,44 @@ class PolicyTests(unittest.TestCase):
         self.state()
         self.assertEqual((self.p,self.s),before)
 
+
+    def test_r1_missing_reserve_at_boundary(self):
+        self.s['metrics'][self.k]['used'] = 899999
+        self.assertEqual(self.state(), 'HOLD')
+        del self.p['metrics'][self.k]['reserve']
+        self.assertEqual(self.state(), 'HOLD')
+
+    def test_r1_missing_reserve_low_usage(self):
+        self.s['metrics'][self.k]['used'] = 1
+        del self.p['metrics'][self.k]['reserve']
+        self.assertEqual(self.state(), 'HOLD')
+
+    def test_r1_explicit_zero_reserve(self):
+        self.p['metrics'][self.k]['reserve'] = 0
+        self.s['metrics'][self.k]['used'] = 1
+        result = evaluate(self.p, self.s, self.now)
+        self.assertEqual(result['state'], 'ALLOW')
+        row = next(r for r in result['metrics'] if r['metric'] == self.k)
+        self.assertEqual(row['usable_limit'], 1000000)
+
+    def assert_r1_invalid_identifier(self, name):
+        rule = self.p['metrics'][self.k]
+        value = self.s['metrics'][self.k]
+        value['used'] = 1
+        self.p['metrics'] = {name: rule}
+        self.s['metrics'] = {name: value}
+        self.assertEqual(self.state(), 'HOLD')
+
+    def test_r1_empty_metric_identifier(self):
+        self.assert_r1_invalid_identifier('')
+
+    def test_r1_whitespace_metric_identifier(self):
+        for name in (' ', '\t\n', '\u2003'):
+            with self.subTest(name=repr(name)):
+                self.setUp()
+                self.assert_r1_invalid_identifier(name)
+
+    def test_r1_nonstring_metric_identifier(self):
+        self.assert_r1_invalid_identifier(42)
+
 if __name__ == '__main__': unittest.main()

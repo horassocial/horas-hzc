@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Require an explicit reserve for each metric; preserve support for an explicit zero reserve.
+- Reject empty, whitespace-only and non-string metric identifiers in the evaluator.
+- Add eight targeted regression tests, including CLI fail-closed checks.
+
 ## 0.1.1
 
 - Bound CLI JSON reads and integer conversion; reject non-standard numeric constants.

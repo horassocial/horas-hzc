@@ -59,3 +59,38 @@ class CLITests(unittest.TestCase):
     def test_oversized_integer(self):
         raw = (ROOT / 'examples/snapshot.json').read_bytes().rstrip()
         self.assert_hold(raw[:-1] + b',"extra":' + b'9' * 31 + b'}')
+
+
+class R1CLITests(unittest.TestCase):
+    def assert_r1_hold(self, policy, snapshot):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'policy.json'
+            s = Path(tmp) / 'snapshot.json'
+            p.write_text(json.dumps(policy), encoding='utf-8')
+            s.write_text(json.dumps(snapshot), encoding='utf-8')
+            proc = subprocess.run(
+                [sys.executable, '-I', '-B', str(ROOT / 'hzc.py'),
+                 '--policy', str(p), '--snapshot', str(s), '--now', NOW],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(proc.stderr, '')
+            self.assertEqual(proc.returncode, 2)
+            self.assertEqual(json.loads(proc.stdout)['state'], 'HOLD')
+
+    def test_r1_cli_missing_reserve(self):
+        p = json.loads((ROOT / 'examples/policy.json').read_text())
+        s = json.loads((ROOT / 'examples/snapshot.json').read_text())
+        key = 'supabase.database.bytes'
+        del p['metrics'][key]['reserve']
+        s['metrics'][key]['used'] = 899999
+        self.assert_r1_hold(p, s)
+
+    def test_r1_cli_blank_metric(self):
+        p = json.loads((ROOT / 'examples/policy.json').read_text())
+        s = json.loads((ROOT / 'examples/snapshot.json').read_text())
+        key = 'supabase.database.bytes'
+        rule, value = p['metrics'][key], s['metrics'][key]
+        value['used'] = 1
+        p['metrics'] = {' ': rule}
+        s['metrics'] = {' ': value}
+        self.assert_r1_hold(p, s)

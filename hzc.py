@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fractions import Fraction
 from pathlib import Path
 
-VERSION = '0.1.1'
+VERSION = '0.1.2'
 MAX_JSON_BYTES = 1024 * 1024
 LEVEL = {'ALLOW': 0, 'DEGRADE': 1, 'HOLD': 2}
 
@@ -69,12 +69,18 @@ def evaluate(policy, snapshot, now):
         usage = snapshot['metrics']
         if not isinstance(rules, dict) or not rules or not isinstance(usage, dict):
             raise ValueError('nonempty policy metrics and snapshot metrics objects required')
+        if any(not isinstance(name, str) or not name.strip() for name in rules):
+            raise ValueError('metric identifiers must be nonblank strings')
+        if any(not isinstance(name, str) or not name.strip() for name in usage):
+            raise ValueError('snapshot metric identifiers must be nonblank strings')
         if set(usage) - set(rules):
             raise ValueError('unexpected snapshot metric')
         rows = []
         for name, rule in sorted(rules.items()):
             limit = integer(rule['limit'], f'{name}.limit', 1)
-            reserve = integer(rule.get('reserve', 0), f'{name}.reserve')
+            if 'reserve' not in rule:
+                raise ValueError(f'{name}: reserve is required (explicit zero is allowed)')
+            reserve = integer(rule['reserve'], f'{name}.reserve')
             if reserve >= limit:
                 raise ValueError(f'{name}: reserve must be below limit')
             threshold = integer(rule['degrade_percent'], f'{name}.degrade_percent', 1)

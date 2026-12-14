@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "max_age_seconds": 600,
+  "metrics": {
+    "firebase.firestore.reads": {"limit": 1000, "reserve": 100, "degrade_percent": 80, "window": "daily"},
+    "supabase.database.bytes": {"limit": 1000000, "reserve": 100000, "degrade_percent": 80, "window": "measurement"},
+    "cloudflare.worker.requests": {"limit": 2000, "reserve": 200, "degrade_percent": 80, "window": "daily"}
+  }
+}

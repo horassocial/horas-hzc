@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "metrics": {
+    "firebase.firestore.reads": {
+      "window": "daily",
+      "period_start": "2026-01-01T00:00:00Z",
+      "period_end": "2026-01-02T00:00:00Z",
+      "observed_at": "2026-01-01T12:00:00Z",
+      "used": 500,
+      "planned": 1
+    },
+    "supabase.database.bytes": {
+      "window": "measurement",
+      "period_start": "2026-01-01T00:00:00Z",
+      "period_end": "2026-01-02T00:00:00Z",
+      "observed_at": "2026-01-01T12:00:00Z",
+      "used": 750000,
+      "planned": 1
+    },
+    "cloudflare.worker.requests": {
+      "window": "daily",
+      "period_start": "2026-01-01T00:00:00Z",
+      "period_end": "2026-01-02T00:00:00Z",
+      "observed_at": "2026-01-01T12:00:00Z",
+      "used": 800,
+      "planned": 1
+    }
+  }
+}
